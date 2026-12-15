@@ -35,4 +35,19 @@ class NoEntityRepositoryInLoop
         // This is fine, not in a loop
         $this->repository->search(/* some criteria */);
     }
+
+    public function goodForeachIterable(): void
+    {
+        foreach ($this->repository->search(/* some criteria */) as $entity) {
+        }
+    }
+
+    public function badNestedLoops(): void
+    {
+        foreach ([1, 2] as $a) {
+            foreach ([3, 4] as $b) {
+                $this->repository->search(/* some criteria */);
+            }
+        }
+    }
 }
