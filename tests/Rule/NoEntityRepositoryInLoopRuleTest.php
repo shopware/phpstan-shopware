@@ -31,7 +31,7 @@ class NoEntityRepositoryInLoopRuleTest extends RuleTestCase
             ],
             [
                 'EntityRepository method calls are not allowed within loops. This can lead to unexpected N:1 queries.',
-                49,
+                48,
             ],
         ]);
     }
