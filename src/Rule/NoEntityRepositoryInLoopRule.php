@@ -35,7 +35,13 @@ class NoEntityRepositoryInLoopRule implements Rule
 
         /** @var list<IdentifierRuleError> $errors */
         $errors = [];
-        $this->checkNode($node, $scope, $errors);
+        if ($node instanceof Foreach_) {
+            foreach ($node->stmts as $stmt) {
+                $this->checkNode($stmt, $scope, $errors);
+            }
+        } else {
+            $this->checkChildren($node, $scope, $errors);
+        }
 
         return $errors;
     }
@@ -45,6 +51,16 @@ class NoEntityRepositoryInLoopRule implements Rule
      */
     private function checkNode(Node $node, Scope $scope, array &$errors): void
     {
+        if ($node instanceof For_) {
+            return;
+        }
+
+        if ($node instanceof Foreach_) {
+            $this->checkNode($node->expr, $scope, $errors);
+
+            return;
+        }
+
         if ($node instanceof MethodCall) {
             $callerType = $scope->getType($node->var);
 
@@ -55,6 +71,14 @@ class NoEntityRepositoryInLoopRule implements Rule
             }
         }
 
+        $this->checkChildren($node, $scope, $errors);
+    }
+
+    /**
+     * @param list<IdentifierRuleError> $errors
+     */
+    private function checkChildren(Node $node, Scope $scope, array &$errors): void
+    {
         foreach ($node->getSubNodeNames() as $subNodeName) {
             $subNode = $node->$subNodeName;
 
