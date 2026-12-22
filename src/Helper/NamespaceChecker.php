@@ -17,11 +17,7 @@ class NamespaceChecker
             return true;
         }
 
-        if (
-            ($someNamespace === '' && $anotherNamespace !== '')
-            ||
-            ($anotherNamespace === '' && $someNamespace !== '')
-        ) {
+        if ($someNamespace === '' || $anotherNamespace === '') {
             return false;
         }
 
