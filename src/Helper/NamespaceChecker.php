@@ -17,11 +17,8 @@ class NamespaceChecker
             return true;
         }
 
-        if (
-            ($someNamespace === '' && $anotherNamespace !== '')
-            ||
-            ($anotherNamespace === '' && $someNamespace !== '')
-        ) {
+        // The namespaces differ at this point, so an empty one cannot be part of the other's package.
+        if ($someNamespace === '' || $anotherNamespace === '') {
             return false;
         }
 
