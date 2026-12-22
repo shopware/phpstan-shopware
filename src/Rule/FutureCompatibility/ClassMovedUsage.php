@@ -26,7 +26,6 @@ final class ClassMovedUsage
     public function __construct(?array $aliases = null)
     {
         if ($aliases === null) {
-            /** @var array<non-empty-string, class-string> $aliases */
             $aliases = class_exists(ClassAliasRegistry::class) ? ClassAliasRegistry::ALIASES : [];
         }
 
