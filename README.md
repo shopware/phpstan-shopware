@@ -51,6 +51,32 @@ Discovery is usage-driven: PHPStan resolves a call or property access to its dec
 
 Each rule explicitly supports particular attributes from `Shopware\Core\Framework\Deprecation\BCChange`. A new attribute does not automatically become a compatibility check. Class moves are a special case: the rules use the installed Core's `ClassAliasRegistry::ALIASES`, rather than scanning `#[ClassMoved]` attributes.
 
+### Cognitive complexity (opt-in)
+
+This ruleset reports functions, methods and classes that are hard to follow, scored by [cognitive complexity](https://www.sonarsource.com/resources/white-papers/cognitive-complexity/).
+Include it separately to opt in:
+
+```neon
+includes:
+    - vendor/shopwarelabs/phpstan-shopware/complexity.neon
+
+parameters:
+    cognitive_complexity:
+        function: 15 # default: 9
+        class: 80 # default: 40
+```
+
+`function` is the highest allowed score of a single function or method.
+`class` is the highest allowed sum of the method scores of a class or enum.
+
+PHPStan Extension Installer enables only `rules.neon`, so keep the explicit `complexity.neon` include when using the installer.
+To adopt the rules in an existing code base, put the current findings into a [baseline](https://phpstan.org/user-guide/baseline) and keep new code under the limits.
+
+The rules are a port of the archived [tomasvotruba/cognitive-complexity](https://github.com/TomasVotruba/cognitive-complexity) 1.3.0.
+Scoring, error messages, error identifiers and the `cognitive_complexity` parameter are unchanged, so existing configurations and baselines keep working.
+To migrate, remove `tomasvotruba/cognitive-complexity` and include `complexity.neon` instead of its `config/extension.neon`.
+Do not load both, or every finding is reported twice.
+
 ## Features
 
 - Custom rules for Shopware 6.5 specific patterns
@@ -196,6 +222,22 @@ if ($label !== null) {
     strlen($label); // Accepts both the current and announced return type.
 }
 ```
+
+### Cognitive Complexity Rules (opt-in)
+
+The following rules are registered only by `complexity.neon`.
+
+| Rule | Check | Identifier |
+| --- | --- | --- |
+| `FunctionLikeCognitiveComplexityRule` | A function or method scores above `cognitive_complexity.function` | `complexity.functionLike` |
+| `ClassLikeCognitiveComplexityRule` | The method scores of a class or enum sum up above `cognitive_complexity.class` | `complexity.classLike` |
+
+Each `if`, `elseif`, `else`, `switch`, `match`, loop, `catch`, ternary, `goto` and `break`/`continue` with a level adds one.
+A sequence of the same boolean operator adds one, so `$a && $b && $c` scores one and `$a && $b || $c` scores two.
+Control structures nested in other control structures, closures or arrow functions add their nesting level on top.
+
+The code is based on [tomasvotruba/cognitive-complexity](https://github.com/TomasVotruba/cognitive-complexity), Copyright (c) 2022-present Tomáš Votruba, MIT License.
+Its license is kept in [`src/Rule/CognitiveComplexity/LICENSE`](src/Rule/CognitiveComplexity/LICENSE).
 
 ## Configuration
 

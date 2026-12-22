@@ -1,0 +1,6 @@
+includes:
+    - ../../../../../complexity.neon
+
+parameters:
+    cognitive_complexity:
+        function: 8

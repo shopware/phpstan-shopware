@@ -1,0 +1,38 @@
+# Opt-in cognitive complexity limits for functions, methods and classes.
+#
+# includes:
+#     - vendor/shopwarelabs/phpstan-shopware/complexity.neon
+#
+# parameters:
+#     cognitive_complexity:
+#         function: 15
+#         class: 80
+#
+# The parameter name, the default limits and the error identifiers (complexity.functionLike, complexity.classLike)
+# match tomasvotruba/cognitive-complexity, so configurations and baselines of that package keep working.
+
+parametersSchema:
+    cognitive_complexity: structure([
+        function: int()
+        class: int()
+    ])
+
+parameters:
+    cognitive_complexity:
+        function: 9
+        class: 40
+
+services:
+    - Shopware\PhpStan\Rule\CognitiveComplexity\CognitiveComplexityDataCollector
+    - Shopware\PhpStan\Rule\CognitiveComplexity\ComplexityAffectingNodeFinder
+    - Shopware\PhpStan\Rule\CognitiveComplexity\NestingNodeVisitor
+    - Shopware\PhpStan\Rule\CognitiveComplexity\ComplexityNodeVisitor
+    - Shopware\PhpStan\Rule\CognitiveComplexity\CognitiveComplexityAnalyzer
+    -
+        class: Shopware\PhpStan\Rule\CognitiveComplexity\CognitiveComplexityConfiguration
+        arguments:
+            - %cognitive_complexity%
+
+rules:
+    - Shopware\PhpStan\Rule\CognitiveComplexity\FunctionLikeCognitiveComplexityRule
+    - Shopware\PhpStan\Rule\CognitiveComplexity\ClassLikeCognitiveComplexityRule
